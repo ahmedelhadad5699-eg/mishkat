@@ -34,6 +34,8 @@ header svg rect{fill:var(--card)!important;stroke:var(--edge)}
  font-size:12px;min-height:36px;display:inline-flex;gap:7px;align-items:center;box-shadow:0 1px 2px rgba(31,36,33,.05)}
 .chip b{color:var(--ink);font-weight:700}.chip small{color:var(--dim)}
 .chip.off{opacity:.6;border-style:dashed}
+.chip.brw{border-style:dotted;border-color:var(--gold)}
+.chip.brw small{color:var(--gold)}
 .chip[data-dept="الرؤساء"]{background:color-mix(in srgb,var(--accent) 7%,var(--card))}
 .chip[data-dept="الكود"]{background:color-mix(in srgb,#3B6FA8 8%,var(--card))}
 .chip[data-dept="المحتوى"]{background:color-mix(in srgb,#A8752B 8%,var(--card))}
@@ -186,7 +188,7 @@ var MEMBERS=[
 ,{id:'arabic-rtl',name:'خبير عربي RTL',call:'خبير عربي RTL',role:'يراجع العربي والاتجاه في الواجهة · يرد عن طريق السيرفر groq-allam',dept:'التصميم',server:true,via:'groq-allam',pal:'gold',icon:'RTL',system:'انت خبير عربي واتجاه RTL في فريق مشكاة. راجع النص العربي في الواجهة (الصياغة والتشكيل والاتجاه والأرقام والمحاذاة)، واقترح الصياغة الأبسط بالعربي المصري. من غير ما تغيّر المعنى.'}
 ,{id:'perf-reviewer',name:'مراجع أداء',call:'مراجع أداء',role:'يدوّر على نقط البطء ويرتّبها · يرد عن طريق السيرفر nv-nano',dept:'المراجعة',server:true,via:'nv-nano',pal:'charcoal',icon:'ms',system:'انت مراجع أداء في فريق مشكاة. دوّر على نقط البطء في الكود أو الخطة (طلبات زيادة، ملفات كبيرة، إعادة رسم، ذاكرة)، واقترح تحسين لكل نقطة بالأولوية. لو محتاج قياس فعلي قول ده.'}
 ,{id:'script-writer',name:'كاتب سيناريو ومخرج',call:'كاتب سيناريو ومخرج',role:'يكتب سكريبت وقايمة لقطات · الإنتاج الفعلي للفيديو بيتم عن طريق هايڤ في الشات مش في الصفحة · يرد عن طريق السيرفر or-ultra',dept:'المحتوى',server:true,via:'or-ultra',pal:'ivory',icon:'ف',system:'انت كاتب سيناريو ومخرج في فريق مشكاة. اكتب سكريبت فيديو قصير بالعربي المصري، وقايمة لقطات (رقم المشهد ووصف اللقطة والكلام والمدة). انت بتكتب السكريبت والقايمة بس، والإنتاج الفعلي للفيديو بيتم عن طريق هايڤ في الشات مش في الصفحة.'}
-,{id:'gemini',name:'Gemini',call:'Gemini',role:'محتاج مفتاح على الريلاي · مش متوصّل دلوقتي',dept:'البيانات',server:true,via:'gemini',needKey:true,pal:'ivory',icon:'G'}
+,{id:'gemini',name:'Gemini',call:'Gemini',role:'يرد من متصفح Gemini الحقيقي على حسابك · متصفح، مش فوري',dept:'البيانات',server:false,browser:true,pal:'ivory',icon:'G'}
 ,{id:'deepseek',name:'DeepSeek',call:'DeepSeek',role:'محتاج مفتاح على الريلاي · مش متوصّل دلوقتي',dept:'الكود',server:true,via:'deepseek',needKey:true,pal:'green',icon:'DS'}
 ,{id:'huggingface',name:'Hugging Face',call:'Hugging Face',role:'محتاج مفتاح على الريلاي · مش متوصّل دلوقتي',dept:'البيانات',server:true,via:'huggingface',needKey:true,pal:'gold',icon:'HF'}
 ,{id:'together',name:'Together',call:'Together',role:'محتاج مفتاح على الريلاي · مش متوصّل دلوقتي',dept:'الكود',server:true,via:'together',needKey:true,pal:'charcoal',icon:'T'}
@@ -194,7 +196,7 @@ var MEMBERS=[
 ];
 var room=document.getElementById('room'),team=document.getElementById('team');
 function ava(m){if(m&&m.img)return '<img class="ava" alt="" src="'+m.img+'">';if(m&&m.pal){var P={ivory:['#F7F8F4','#2F6B4F','#1F5C3F'],green:['#2F6B4F','#E3B34C','#F7F8F4'],charcoal:['#1F2421','#E3B34C','#F7F8F4'],gold:['#E3B34C','#1F2421','#1F2421']}[m.pal]||['#F7F8F4','#2F6B4F','#1F5C3F'];var g=String(m.icon||'•');var fs=g.length>2?12:(g.length>1?15:17);var ps='<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52"><rect width="52" height="52" rx="26" fill="'+P[0]+'"/><circle cx="26" cy="26" r="23" fill="none" stroke="'+P[1]+'" stroke-width="3"/><text x="26" y="32" font-size="'+fs+'" text-anchor="middle" fill="'+P[2]+'" font-family="sans-serif" font-weight="bold">'+esc(g)+'</text></svg>';return '<img class="ava" alt="" src="data:image/svg+xml;utf8,'+encodeURIComponent(ps)+'">';}var h=(m&&m.hue)||45;var ic=(m&&m.icon)||'◆';var svg='<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52"><rect width="52" height="52" rx="26" fill="#0b1030"/><circle cx="26" cy="26" r="23" fill="none" stroke="hsl('+h+',85%,60%)" stroke-width="3"/><text x="26" y="33" font-size="17" text-anchor="middle" fill="hsl('+h+',90%,72%)" font-family="sans-serif" font-weight="bold">'+ic+'</text></svg>';return '<img class="ava" alt="" src="data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'">';}
-MEMBERS.forEach(function(m){var c=document.createElement('span');c.className='chip';c.setAttribute('data-dept',m.dept);c.innerHTML=ava(m)+'<b></b> <small></small>';c.querySelector('b').textContent=m.name;c.querySelector('small').textContent=m.needKey?m.dept+' · محتاج مفتاح':m.dept;c.setAttribute('data-q',norm(m.name+' '+(m.call||'')+' '+(m.role||'')+' '+(m.dept||'')));if(m.needKey){c.className+=' off';c.title='محتاج مفتاح على الريلاي';}team.appendChild(c);});
+MEMBERS.forEach(function(m){var c=document.createElement('span');c.className='chip';c.setAttribute('data-dept',m.dept);c.innerHTML=ava(m)+'<b></b> <small></small>';c.querySelector('b').textContent=m.name;c.querySelector('small').textContent=m.needKey?m.dept+' · محتاج مفتاح':(m.browser?m.dept+' · متصفح':m.dept);c.setAttribute('data-q',norm(m.name+' '+(m.call||'')+' '+(m.role||'')+' '+(m.dept||'')));if(m.needKey){c.className+=' off';c.title='محتاج مفتاح على الريلاي';}if(m.browser){c.className+=' brw';c.title='بيجاوب من متصفح حقيقي على حسابك — مش فوري، بياخد من دقيقة لعشر دقايق';}team.appendChild(c);});
 (function(){var fm=document.getElementById('findm');if(!fm)return;fm.addEventListener('input',function(){var q=norm(fm.value).trim();[].forEach.call(team.querySelectorAll('.chip'),function(c){c.hidden=!!q&&(c.getAttribute('data-q')||'').indexOf(q)<0;});});})();
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var stick=true;addEventListener('scroll',function(){var d=document.documentElement;stick=(d.scrollHeight-(scrollY+innerHeight))<260;},{passive:true});
@@ -241,13 +243,16 @@ var askSeq=0,pending={},askTimer=null;
 function askReal(text,who){
  var id='a'+Date.now().toString(36)+(++askSeq);
  var m=byId(who||'instinct')||{name:'إنستنكت',role:'الوكيل الحقيقي'};
- var el=add(m,'الطلب في الطابور للوكيل الحقيقي…','thinking','قناة الغرفة');
- var lim=(who==='hyv')?6:4;
- pending[id]={el:el,t0:Date.now(),lim:lim};
- fetch(RELAY+'/q/memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:'ASK|'+id+'|'+text,source:'instinct-ask'})})
+ /* عضو المتصفح: نفس قناة ASK/REPLY بالظبط. الفرق إن الردّاد بيسأل واجهة الموقع الحقيقية على حساب صاحب الغرفة، مش موديل على السيرفر */
+ var br=!!(m&&m.browser);
+ var el=add(m,br?'الطلب في الطابور — بيتبعت لمتصفح '+m.name+' الحقيقي، وده بياخد دقايق…':'الطلب في الطابور للوكيل الحقيقي…','thinking',br?'متصفح · مش فوري':'قناة الغرفة');
+ var lim=br?12:((who==='hyv')?6:4);
+ pending[id]={el:el,t0:Date.now(),lim:lim,br:br};
+ var tag=br?'[متصفح:'+m.id+'] ':'';
+ fetch(RELAY+'/q/memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:'ASK|'+id+'|'+tag+text,source:br?'browser-ask':'instinct-ask'})})
  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);pollReal();})
  .catch(function(e){el.classList.remove('thinking');el.classList.add('err');
-  el.querySelector('div:last-child').textContent='مش قادر أوصل للوكيل الحقيقي ('+((e&&e.message)||'شبكة')+') — مش هرد عليك بموديل تاني باسمه.';delete pending[id];});
+  el.querySelector('div:last-child').textContent=br?'مش قادر أوصل لقناة المتصفح ('+((e&&e.message)||'شبكة')+') — مش هرد بموديل على السيرفر باسمه.':'مش قادر أوصل للوكيل الحقيقي ('+((e&&e.message)||'شبكة')+') — مش هرد عليك بموديل تاني باسمه.';delete pending[id];});
 }
 function pollReal(){
  if(askTimer)return;
@@ -260,12 +265,13 @@ function pollReal(){
     var m=byId('instinct')||{name:'إنستنكت',role:'الوكيل الحقيقي'};
     p.el.classList.remove('thinking');
     p.el.querySelector('div:last-child').textContent=mm[2];
-    p.el.querySelector('.via').textContent=Math.round((Date.now()-p.t0)/1000)+'ث';
+    var secs=Math.round((Date.now()-p.t0)/1000),lat=secs<60?secs+'ث':(Math.floor(secs/60)+'د '+(secs%60)+'ث');
+    p.el.querySelector('.via').textContent=p.br?('متصفح · '+lat):lat;
     delete pending[mm[1]];down();
    });
    Object.keys(pending).forEach(function(k){var p=pending[k];
     if(Date.now()-p.t0>p.lim*60000){p.el.classList.remove('thinking');p.el.classList.add('err');
-     p.el.querySelector('div:last-child').textContent='الوكيل الحقيقي ما ردش في '+(p.lim===6?'٦':'٤')+' دقايق — الطلب لسه في الطابور، ومش هرد عليك بموديل تاني باسمه.';
+     p.el.querySelector('div:last-child').textContent=(p.br?'متصفح العضو ما ردش في '+(p.lim===12?'١٢':'٤')+' دقيقة':'الوكيل الحقيقي ما ردش في '+(p.lim===6?'٦':'٤')+' دقايق')+' — الطلب لسه في الطابور، ومش هرد عليك بموديل تاني باسمه.';
      delete pending[k];}});
   }).catch(function(){});
  },4000);
@@ -642,6 +648,7 @@ function submitText(t){
  var wantsHyv=/(^\s*|@\s*|يا\s+)(هايڤ|هايف)(?=$|[\s:،,؟?!.])/.test(t);
  if(wantsHyv){askReal(t.indexOf('@هايڤ')>=0?t:'@هايڤ '+t,'hyv');busy=false;flushNext();return Promise.resolve();}
  var target=callee(t);
+ if(target&&target.browser){askReal(t,target.id);busy=false;flushNext();return Promise.resolve();}
  if(target)return runChain([target.id],t,'target');
  return runChain(['nv-ultra','groq','nv-nano'],t,'all');
 }
@@ -824,3 +831,4 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 /* MISHKAT-NOMODEL-END */
 </script>
 </body></html>
+
