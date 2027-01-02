@@ -83,6 +83,23 @@ button.ghost{background:transparent;color:var(--accent);border:1px solid var(--a
 #tboard .tbrow.bad{color:var(--err)}
 #tbclear{min-height:36px;margin-top:6px}
 @media (max-width:480px){#tboard{margin:0 10px 10px}}
+/* اقترح كود: لوحة الاقتراح (نفس ألوان الغرفة، والوضع الليلي من المتغيرات) */
+#cpBtn{margin:0 auto 10px;display:block}
+#cpPanel{margin:0 10px 12px;padding:14px;background:var(--card);border:1px solid var(--edge);border-radius:14px;color:var(--ink)}
+#cpPanel h2{margin:0 0 4px;font-size:18px;color:var(--ink)}
+#cpPanel label{display:block;margin:10px 0 4px;font-size:14px;color:var(--dim)}
+#cpPanel select,#cpPanel textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink)}
+#cpPanel .cp-note{font-size:13px;color:var(--dim);margin:6px 0;line-height:1.7}
+#cpPanel .cp-status{font-size:14px;color:var(--ink);min-height:1em;margin:8px 0 0}
+#cpPanel button{width:100%;margin-top:8px}
+#cpPanel .cp-row{display:flex;gap:8px}
+#cpPanel .cp-row button{flex:1}
+#cpPanel .cp-warn{border:1px solid var(--gold);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px;background:var(--bg);color:var(--ink)}
+#cpPanel .cp-warn ul{margin:6px 0 0;padding-inline-start:20px}
+#cpPanel .cp-ack{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink);font-size:14px}
+#cpPanel .cp-ack input{width:22px;height:22px;flex:0 0 auto}
+#cpCode{direction:ltr;text-align:left;white-space:pre;overflow:auto;max-height:50vh;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 0}
+#cpPanel [hidden]{display:none!important}
 </style>
 </head><body>
 <header>
@@ -92,10 +109,35 @@ button.ghost{background:transparent;color:var(--accent);border:1px solid var(--a
 <input id="findm" type="search" placeholder="ابحث عن عضو بالاسم أو الدور…" aria-label="ابحث عن عضو"><div id="team"></div>
 <button id="activate" class="ghost" type="button">فعّل الفريق الآن — رد سريع من الأعضاء</button>
 <button id="teamBtn" class="ghost" type="button">وضع الفريق — اكتب طلبك بعد /فريق</button>
+<button id="cpBtn" class="ghost" type="button" aria-expanded="false" aria-controls="cpPanel">اقترح كود — اختار عضو يكتب كود، وهايڤ يختبره</button>
 <a id="report" href="#" target="_blank" rel="noopener">بلّغ عن مشكلة</a>
 <button id="install" class="ghost" type="button" hidden>ثبّت مشكاة على موبايلك</button>
 <p id="iosHint" hidden>على آيفون: افتح الصفحة من Safari، واضغط زرار المشاركة، واختار «إضافة إلى الشاشة الرئيسية».</p>
 <details id="tboard" open><summary>لوحة الفريق (على المتصفح ده بس)</summary><div id="tbbody"></div><button type="button" class="ghost" id="tbclear">امسح اللوحة</button></details>
+<section id="cpPanel" hidden aria-labelledby="cpTitle">
+ <h2 id="cpTitle">اقترح كود</h2>
+ <p class="cp-note">العضو بيكتب الكود على الريلاي، والرد بيتعرض هنا. الكود مابيتنفّذش في الصفحة، ومابيتنشرش على GitHub.</p>
+ <label for="cpMember">العضو</label>
+ <select id="cpMember"></select>
+ <label for="cpLang">اللغة</label>
+ <select id="cpLang"><option value="js">JavaScript</option><option value="html">HTML</option><option value="css">CSS</option><option value="py">Python</option></select>
+ <label for="cpTask">المهمة</label>
+ <textarea id="cpTask" rows="3" maxlength="2000" placeholder="مثلا: اكتب دالة تحسب متوسط أرقام في مصفوفة"></textarea>
+ <button type="button" id="cpSend">ابعت للعضو</button>
+ <p id="cpStatus" class="cp-status" role="status"></p>
+ <div id="cpResult" hidden>
+  <p id="cpExpl" class="cp-note"></p>
+  <pre id="cpCode" dir="ltr"></pre>
+  <div id="cpWarn" class="cp-warn" hidden></div>
+  <label class="cp-ack" id="cpAckLabel" hidden><input type="checkbox" id="cpAck"> قريت التحذيرات، والمسؤولية عليّ قبل ما أبعته</label>
+  <div class="cp-row"><button type="button" class="ghost" id="cpCopy">نسخ</button><button type="button" class="ghost" id="cpDown">تنزيل</button></div>
+  <p id="cpNote" class="cp-status" role="status"></p>
+  <button type="button" id="cpToHyv">ابعته لهايڤ للاختبار</button>
+  <p id="cpHyvStatus" class="cp-status" role="status"></p>
+  <p class="cp-note">هايڤ بيختبره، ويفتح PR لو صاحب المشروع طلب بس. مابيتدمجش لوحده، وممكن ياخد كام دقيقة. اللوحة مفتوحة للكل، فماتكتبش فيها حاجة خاصة.</p>
+ </div>
+ <button type="button" class="ghost" id="cpClose">قفل اللوحة</button>
+</section>
 <main id="room"></main>
 <form id="composer"><textarea id="input" rows="1" placeholder="اكتب طلبك للفريق…"></textarea><button type="submit">ابعت</button></form>
 <script>
@@ -245,6 +287,66 @@ function roomContext(){return [].slice.call(room.querySelectorAll('.msg:not(.thi
  return (b?b.textContent:'')+': '+tx;}).join('\n');}
 /* الأعضاء اللي بيردوا بموديل عن طريق الريلاي بس: مش محتاجين مفتاح، ومش قنوات حقيقية (إنستنكت/هايڤ/جيت هاب) */
 function relayMembers(){return MEMBERS.filter(function(m){return m.server&&!m.needKey&&!m.real;});}
+/* CODEPROP-CORE-START */
+/* اقترح كود: دوال صافية (من غير DOM) عشان تتختبر في tests/codeprop.test.js. أي تعديل هنا لازم يعدي الاختبارات */
+var CP_MAX_ASK=3500,CP_MAX_TASK=2000,CP_TIMEOUT=45000;
+var CP_EXCLUDE=['nv-inkling-mini','nv-inkling-small'];
+var CP_LANGS={js:{name:'JavaScript',ext:'js'},html:{name:'HTML',ext:'html'},css:{name:'CSS',ext:'css'},py:{name:'Python',ext:'py'}};
+function cpCleanRole(r){return String(r||'').split(' · ')[0].trim();}
+function cpPickable(list){return (list||[]).filter(function(m){return CP_EXCLUDE.indexOf(m.id)<0;});}
+/* الرسالة للموديل: اسم العضو ودوره بس. مش بنبعت m.system بتاعه */
+function cpSystem(m){
+ return 'انت '+m.name+'، '+cpCleanRole(m.role)+' في فريق مشكاة.\n'+
+  'المطلوب: اكتب الكود اللي المستخدم طلبه بالظبط، وارجّع الرد بالشكل ده بس: بلوك كود واحد جوا ``` ، وبعده فقرة شرح واحدة قصيرة بالعربي.\n'+
+  'قواعد: ماتخترعش زمايل ولا أسماء ولا أدوار. ماتحطش مفاتيح ولا توكنات ولا كلمات سر في الكود. ماتعملش اتصال بأي عنوان خارجي مش معروف. ماتذكرش اسم الموديل ولا الشركة ولا التقنية اللي شغال بيها.';
+}
+function cpUserText(langKey,task){var L=CP_LANGS[langKey]||CP_LANGS.js;return 'اللغة: '+L.name+'\nالمهمة: '+String(task||'').trim();}
+/* الرد: أول بلوك كود، والباقي شرح. لو مفيش بلوك، الكود بيبقى فاضي */
+function cpParseReply(text){
+ var s=String(text||''),mm=/```[ \t]*([A-Za-z0-9+#.-]*)[ \t]*\r?\n([\s\S]*?)```/.exec(s);
+ if(!mm)return {code:'',lang:'',expl:s.trim()};
+ return {code:mm[2].replace(/\s+$/,''),lang:mm[1].toLowerCase(),expl:(s.slice(0,mm.index)+s.slice(mm.index+mm[0].length)).trim()};
+}
+/* فحص الأمان: hard = شكل مفتاح أو توكن (بيمنع الإرسال للوحة)، soft = تحذيرات (محتاجة إقرار) */
+var CP_SECRET=[/\bghp_[A-Za-z0-9]{20,}/,/\bgithub_pat_[A-Za-z0-9_]{20,}/,/\bsk-[A-Za-z0-9_-]{20,}/,/\bAKIA[0-9A-Z]{16}\b/,/\bAIza[0-9A-Za-z_-]{30,}/,
+ /(token|key|secret|password|passwd|api[_-]?key)["'\s:=]{1,6}["']?(?=[A-Za-z0-9_\-\/+=]*\d)[A-Za-z0-9_\-\/+=]{20,}/i];
+var CP_SOFT=[
+ {re:/\beval\s*\(/,label:'eval: بيشغّل كود من نص'},
+ {re:/\bnew\s+Function\s*\(/,label:'new Function: نفس فكرة eval'},
+ {re:/document\.cookie/,label:'document.cookie: بيقرا أو بيكتب الكوكيز'},
+ {re:/\b(localStorage|sessionStorage)\s*[.\[]/,label:'localStorage أو sessionStorage: بيوصل لتخزين المتصفح'}];
+var CP_NET=/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon|EventSource|importScripts)\b|\bimport\s*\(/;
+function cpScan(code){
+ var s=String(code||''),hard=CP_SECRET.some(function(re){return re.test(s);}),soft=[],hosts=[];
+ CP_SOFT.forEach(function(x){if(x.re.test(s))soft.push(x.label);});
+ s.split('\n').forEach(function(line){
+  if(!(CP_NET.test(line)||/\bsrc\s*=/i.test(line)))return;
+  var r=/(?:https?|wss?):\/\/([^\/"'`\s)\]}>:]+)/gi,mm;
+  while((mm=r.exec(line))){var h=mm[1].toLowerCase();if(hosts.indexOf(h)<0)hosts.push(h);}
+ });
+ if(hosts.length)soft.push('اتصال بعنوان خارجي: '+hosts.join('، '));
+ return {hard:hard,soft:soft};
+}
+/* نص الإرسال للـASK: بيبدأ بـ@هايڤ عشان الردّاد يلقطه. المهمة في سطر واحد */
+function cpAskText(name,langKey,task,code){
+ var L=CP_LANGS[langKey]||{name:langKey,ext:'txt'};
+ var t=String(task||'').replace(/\s+/g,' ').trim(),c=String(code||'').replace(/\s+$/,'').replace(/```/g,"'''");
+ return '@هايڤ [اقتراح كود] '+name+' '+L.name+': '+t+'\n```'+L.ext+'\n'+c+'\n```';
+}
+function cpTooBig(text){return String(text||'').length>CP_MAX_ASK;}
+/* طلب الرد من الريلاي: 45 ثانية لكل محاولة، ومحاولة تانية واحدة. الخطأ بيرجع بعربي بس */
+function cpRequest(deps,m,langKey,task){
+ var body={provider:(m.via||m.id),messages:[{role:'user',content:cpUserText(langKey,task)}],system:cpSystem(m)};
+ function once(){
+  var ctl=deps.AbortController?new deps.AbortController():null;
+  var killer=ctl?deps.setTimeout(function(){try{ctl.abort();}catch(e){}},CP_TIMEOUT):null;
+  return deps.fetch(deps.relay+'/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+   .then(function(r){if(killer!==null)deps.clearTimeout(killer);return r.json();},function(e){if(killer!==null)deps.clearTimeout(killer);throw e;})
+   .then(function(j){var t=j&&j.text;if(typeof t!=='string'||!t.trim())throw new Error('empty');return t;});
+ }
+ return once().catch(function(){return once();}).then(function(t){return {ok:true,text:t};},function(){return {ok:false,msg:'ما قدرتش أجيب رد دلوقتي. جرّب تاني بعد شوية.'};});
+}
+/* CODEPROP-CORE-END */
 function mentionsIn(text){var n=norm(text),keys=[],out=[];
  relayMembers().forEach(function(m){[m.name,m.call].forEach(function(k){if(k)keys.push({m:m,k:norm(k)});});});
  keys.sort(function(a,b){return b.k.length-a.k.length;});
@@ -557,6 +659,88 @@ document.getElementById('tbclear').addEventListener('click',function(){tboardSta
 tboardState=tboardLoad();
 if(tboardState&&tboardState.live){tboardState.live=false;tboardState.status='وقف قبل ما يخلص (الصفحة اتقفلت)';tboardState.steps=(tboardState.steps||[]).map(function(x){if(x.status==='running'||x.status==='waiting')x.status='stopped';return x;});}
 tboardRender();
+
+/* ---------- اقترح كود: اللوحة (الكود بيتعرض كنص بس، ومابيتنفّذش) ---------- */
+/* CODEPROP-UI-START */
+(function(){
+ var btn=document.getElementById('cpBtn'),panel=document.getElementById('cpPanel');
+ var sel=document.getElementById('cpMember'),lang=document.getElementById('cpLang'),task=document.getElementById('cpTask');
+ var send=document.getElementById('cpSend'),status=document.getElementById('cpStatus');
+ var res=document.getElementById('cpResult'),expl=document.getElementById('cpExpl'),code=document.getElementById('cpCode');
+ var warn=document.getElementById('cpWarn'),ackLabel=document.getElementById('cpAckLabel'),ack=document.getElementById('cpAck');
+ var copyBtn=document.getElementById('cpCopy'),downBtn=document.getElementById('cpDown'),note=document.getElementById('cpNote');
+ var toHyv=document.getElementById('cpToHyv'),hyvStatus=document.getElementById('cpHyvStatus'),closeBtn=document.getElementById('cpClose');
+ var cur=null;
+ cpPickable(relayMembers()).forEach(function(m){var o=document.createElement('option');o.value=m.id;o.textContent=m.name+' — '+cpCleanRole(m.role);sel.appendChild(o);});
+ btn.addEventListener('click',function(){panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)panel.scrollIntoView({block:'start'});});
+ closeBtn.addEventListener('click',function(){panel.hidden=true;btn.setAttribute('aria-expanded','false');});
+ /* حالة الإرسال للغرفة: الحجم والأمان بيتحسبوا هنا بس، والزرار بيتقفل لو مينفعش */
+ function gate(){
+  if(!cur){toHyv.disabled=true;return;}
+  var txt=cpAskText(cur.member.name,cur.lang,cur.task,cur.code),hard=cur.scan.hard,big=cpTooBig(txt);
+  var needAck=cur.scan.soft.length>0;
+  ackLabel.hidden=!needAck;
+  if(!needAck)ack.checked=false;
+  toHyv.disabled=cur.sent||hard||big||(needAck&&!ack.checked);
+  if(cur.sent)return;
+  hyvStatus.textContent=hard?'الكود فيه شكل مفتاح أو توكن، مينفعش يتبعت للوحة. شيله من الكود وجرّب تاني.':big?'الكود أطول من الحد اللي الغرفة بتقبله. نزّله أو انسخه بدل ما تبعته هنا.':'';
+ }
+ ack.addEventListener('change',gate);
+ function showResult(){
+  res.hidden=false;expl.textContent=cur.expl||'';code.textContent=cur.code;
+  warn.textContent='';
+  var items=cur.scan.soft.slice();
+  if(items.length){var h=document.createElement('div');h.textContent='التحذيرات دي لازم تقراها قبل ما تبعت للوحة:';warn.appendChild(h);
+   var ul=document.createElement('ul');items.forEach(function(x){var li=document.createElement('li');li.textContent=x;ul.appendChild(li);});warn.appendChild(ul);}
+  if(cur.scan.hard){var hh=document.createElement('div');hh.textContent='الكود فيه شكل مفتاح أو توكن.';warn.insertBefore(hh,warn.firstChild);}
+  warn.hidden=!(items.length||cur.scan.hard);
+  note.textContent='';hyvStatus.textContent='';ack.checked=false;
+  gate();
+ }
+ send.addEventListener('click',function(){
+  var t=task.value.trim(),m=byId(sel.value);
+  if(!t){status.textContent='اكتب المهمة الأول.';return;}
+  if(!m){status.textContent='اختار عضو من القايمة.';return;}
+  var lk=lang.value;
+  send.disabled=true;status.textContent='العضو بيكتب الكود… ممكن ياخد لحد دقيقة.';
+  cpRequest({relay:RELAY,AbortController:window.AbortController,
+   fetch:function(u,o){return window.fetch(u,o);},
+   setTimeout:function(f,ms){return window.setTimeout(f,ms);},
+   clearTimeout:function(id){return window.clearTimeout(id);}},m,lk,t)
+  .then(function(r){
+   send.disabled=false;
+   if(!r.ok){status.textContent=r.msg;return;}
+   var p=cpParseReply(r.text);
+   if(!p.code){status.textContent='الرد ما جاش بكود. جرّب تاني واكتب المطلوب أوضح.';return;}
+   cur={member:m,lang:lk,task:t,code:p.code,expl:p.expl,scan:cpScan(p.code),sent:false};
+   status.textContent='';showResult();
+  });
+ });
+ function fallbackCopy(){
+  var ta=document.createElement('textarea');ta.value=cur.code;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);note.textContent=ok?'اتنسخ الكود.':'ما قدرتش أنسخ. حدّد الكود بإيدك وانسخه.';
+ }
+ copyBtn.addEventListener('click',function(){if(!cur)return;
+  if(window.navigator.clipboard&&window.navigator.clipboard.writeText){
+   window.navigator.clipboard.writeText(cur.code).then(function(){note.textContent='اتنسخ الكود.';},fallbackCopy);}
+  else fallbackCopy();});
+ downBtn.addEventListener('click',function(){if(!cur)return;
+  var ext=(CP_LANGS[cur.lang]||{ext:'txt'}).ext;
+  var url=URL.createObjectURL(new Blob([cur.code+'\n'],{type:'text/plain;charset=utf-8'}));
+  var a=document.createElement('a');a.href=url;a.download='mishkat-code.'+ext;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},1000);note.textContent='اتنزّل الملف.';});
+ toHyv.addEventListener('click',function(){
+  if(!cur||toHyv.disabled)return;
+  var txt=cpAskText(cur.member.name,cur.lang,cur.task,cur.code);
+  if(cur.scan.hard||cpTooBig(txt))return;
+  cur.sent=true;toHyv.disabled=true;
+  askReal(txt,'hyv');
+  add(null,'ابعتت لهايڤ اقتراح كود من '+cur.member.name+' للاختبار. الرد هييجي هنا في الغرفة.','sys');
+  hyvStatus.textContent='اتبعت. هايڤ بيختبره، وبعدين يفتح PR لو صاحب المشروع طلب.';
+ });
+})();
+/* CODEPROP-UI-END */
 
 /* ---------- بلّغ عن مشكلة ---------- */
 (function(){var a=document.getElementById('report');
