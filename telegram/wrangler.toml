@@ -1,0 +1,15 @@
+# إعدادات Cloudflare Worker لبوت مشكاة على تيليجرام
+# غيّر الأماكن اللي بين <> قبل النشر. التوكن والسر مش هنا أبدًا: بيتحطوا بـ wrangler secret put.
+
+name = "mishkat-telegram"
+main = "index.js"
+compatibility_date = "2024-09-23"
+
+[vars]
+# أرقام الجروبات المسموح لها (افصلها بفاصلة). سيبها فاضية لحد ما تعرف رقم الجروب.
+ALLOWED_CHATS = ""
+
+# KV مجاني: اعمله بالأمر اللي في README وحط الـ id هنا
+[[kv_namespaces]]
+binding = "ROOM_KV"
+id = "<KV_NAMESPACE_ID>"
