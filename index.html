@@ -769,4 +769,58 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  addEventListener('appinstalled',function(){btn.hidden=true;hint.hidden=true;});
  if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/crios|fxios|edgios/i.test(navigator.userAgent))hint.hidden=false;
 })();
-</script></body></html>
+</script>
+<!-- حالة «بدون موديل»: عضو اسمه في القايمة بس مفيش موديل بيرد وراه. قبل </body> -->
+<style>
+.chip.nomodel{opacity:.55;border-style:dashed}
+.chip.nomodel small{color:var(--dim)}
+#cpPanel select option:disabled{color:var(--dim)}
+</style>
+<script>
+/* MISHKAT-NOMODEL-START */
+(function(){
+ var NOTE='بدون موديل';
+ var WHY={ 'or-glm':'موديل GLM المجاني اتشال من OpenRouter' };
+ function flagged(m){return !!(m&&(m.noModel||WHY[m.id]));}
+ function mark(){
+  var team=document.getElementById('team');
+  if(team&&typeof MEMBERS!=='undefined'){
+   var byName={};MEMBERS.forEach(function(m){if(flagged(m))byName[m.name]=m;});
+   [].forEach.call(team.querySelectorAll('.chip'),function(c){
+    var b=c.querySelector('b');if(!b)return;
+    var m=byName[(b.textContent||'').trim()];if(!m)return;
+    if(c.className.indexOf('nomodel')<0)c.className+=' nomodel';
+    c.title=NOTE+' — الاسم موجود في القايمة بس مفيش موديل بيرد وراه دلوقتي';
+    var sm=c.querySelector('small');if(sm)sm.textContent=m.dept+' · '+NOTE;
+   });
+  }
+  var sel=document.getElementById('cpMember');
+  if(sel&&typeof MEMBERS!=='undefined'){
+   var byId={};MEMBERS.forEach(function(m){if(flagged(m))byId[m.id]=m;});
+   [].forEach.call(sel.options,function(o){
+    var m=byId[o.value];if(!m)return;
+    o.textContent=m.name+' — '+NOTE;o.disabled=true;
+   });
+  }
+ }
+ /* الرد نفسه: بدل ما يرمي خطأ مزوّد خام */
+ if(typeof ask==='function'){
+  var _ask=ask;
+  ask=function(id,t,h){
+   var m=(typeof MEMBERS!=='undefined')?MEMBERS.filter(function(x){return x.id===id;})[0]:null;
+   if(flagged(m)){
+    var e=add(m,'','err','');
+    e.querySelector('div:last-child').textContent=NOTE+': '+(WHY[id]||'مفيش موديل متوصل وراه')+'. الاسم موجود في القايمة بس مش هرد باسمه بموديل تاني.';
+    return Promise.resolve({id:id,text:''});
+   }
+   return _ask(id,t,h);
+  };
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark);else mark();
+ setTimeout(mark,400);
+ var t=document.getElementById('team');
+ if(t&&window.MutationObserver){var busy=false;new MutationObserver(function(){if(busy)return;busy=true;mark();busy=false;}).observe(t,{childList:true});}
+})();
+/* MISHKAT-NOMODEL-END */
+</script>
+</body></html>
